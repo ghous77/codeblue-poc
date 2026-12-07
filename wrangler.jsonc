@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers config (free plan). Deploy: npx wrangler deploy  ·  Local test: npx wrangler dev
+  "name": "codeblue",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "enable_request_signal"],
+  "build": { "command": "node cloudflare/build.mjs" },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "CODEBLUE", "class_name": "CodeBlue" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CodeBlue"] }]
+}

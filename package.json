@@ -4,6 +4,13 @@
   "private": true,
   "description": "Code Blue full-journey mock (synthetic data, POC)",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
 }

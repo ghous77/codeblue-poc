@@ -8,3 +8,7 @@ media/
 *.jpeg
 *.jpg
 *.png
+cloudflare/core.gen.js
+.wrangler/
+.dev.vars
+node_modules/
