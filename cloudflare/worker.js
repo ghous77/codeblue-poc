@@ -7,7 +7,6 @@ import nodePath from 'node:path';
 import { boot } from './core.gen.js';
 
 const enc = new TextEncoder();
-const ROUTES = { '/': '/index.html', '/hmis': '/hmis.html', '/m': '/m.html', '/live': '/live.html' };
 
 function sessionOk(request, env) {
   if (!env.CB_PASSWORD) return true;
@@ -21,9 +20,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url); const p = url.pathname;
     const toDO = p === '/healthz' || p === '/login' || p.startsWith('/api/') || p.startsWith('/media/');
-    if (!toDO && sessionOk(request, env)) {
-      const r = new URL(request.url); r.pathname = ROUTES[p] || p;
-      const res = await env.ASSETS.fetch(new Request(r, request));
+    const signedIn = sessionOk(request, env);
+    // already signed in and opening /login again: go to the start page instead
+    if (p === '/login' && request.method === 'GET' && signedIn && env.CB_PASSWORD) return Response.redirect(url.origin + '/', 303);
+    if (!toDO && signedIn) {
+      // Workers Assets maps "/" to index.html and "/hmis" to hmis.html itself; asking for
+      // "/index.html" makes it redirect back to "/", which looped. So pass the path through.
+      const res = await env.ASSETS.fetch(request);
       const out = new Response(res.body, res); out.headers.set('Cache-Control', 'no-cache');
       return out;
     }
