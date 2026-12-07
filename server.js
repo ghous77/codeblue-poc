@@ -10,15 +10,34 @@ const os = require('os');
 
 const PORT = Number(process.env.PORT || 4600);
 // Optional site-wide password (used when the app is put on the internet). Unset = open, as before.
-const AUTH_USER = process.env.CB_USER || 'codeblue';
+// Login form + signed cookie (works behind hosting proxies and inside iframes, unlike a browser pop-up).
 const AUTH_PASS = process.env.CB_PASSWORD || '';
+const AUTH_TOKEN = AUTH_PASS ? crypto.createHmac('sha256', AUTH_PASS).update('codeblue-session-v1').digest('hex') : '';
+function cookieOf(req, name) { const m = (req.headers.cookie || '').match(new RegExp('(?:^|;\s*)' + name + '=([^;]+)')); return m ? m[1] : ''; }
 function authOk(req) {
   if (!AUTH_PASS) return true;
-  const h = req.headers.authorization || '';
-  if (!h.startsWith('Basic ')) return false;
-  const want = Buffer.from(AUTH_USER + ':' + AUTH_PASS);
-  const got = Buffer.from(Buffer.from(h.slice(6), 'base64').toString('utf8'));
+  const got = Buffer.from(cookieOf(req, 'cb_auth')); const want = Buffer.from(AUTH_TOKEN);
   return got.length === want.length && crypto.timingSafeEqual(got, want);
+}
+function loginPage(res, err) {
+  res.writeHead(err ? 401 : 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code Blue · sign in</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;font-family:system-ui,Segoe UI,Arial,sans-serif}
+form{background:#fff;border-radius:14px;padding:28px;width:min(340px,88vw);box-shadow:0 10px 40px #0006}h1{margin:0 0 4px;font-size:20px;color:#1d4ed8}p{margin:0 0 18px;color:#64748b;font-size:13px}
+input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}button{margin-top:12px;width:100%;padding:11px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.e{color:#b91c1c;font-size:13px;margin-top:10px}</style></head><body><form method="POST" action="/login">
+<h1>✚ Code Blue</h1><p>Demo with synthetic data only. Enter the access password.</p>
+<input type="password" name="password" placeholder="Password" autofocus autocomplete="current-password">
+<button>Sign in</button>${err ? '<div class="e">Wrong password, try again.</div>' : ''}</form></body></html>`);
+}
+async function handleLogin(req, res) {
+  let body = ''; for await (const c of req) { body += c; if (body.length > 4096) break; }
+  const pw = new URLSearchParams(body).get('password') || '';
+  const a = Buffer.from(pw), b = Buffer.from(AUTH_PASS);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return loginPage(res, true);
+  const https = (req.headers['x-forwarded-proto'] || '').includes('https');
+  res.writeHead(303, { Location: '/', 'Set-Cookie': `cb_auth=${AUTH_TOKEN}; Path=/; HttpOnly; Max-Age=2592000; ${https ? 'SameSite=None; Secure' : 'SameSite=Lax'}` });
+  res.end();
 }
 const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
@@ -615,7 +634,8 @@ function streamFile(req, res, file) {
 
 const server = http.createServer(async (req, res) => {
   if (req.url === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); res.end('ok'); return; }
-  if (!authOk(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Code Blue demo", charset="UTF-8"', 'Content-Type': 'text/plain' }); res.end('Password required'); return; }
+  if (AUTH_PASS && req.url === '/login' && req.method === 'POST') return handleLogin(req, res);
+  if (!authOk(req)) { if ((req.url || '').startsWith('/api/')) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end('{"error":"Sign in required"}'); return; } return loginPage(res, false); }
   const url = new URL(req.url, 'http://x'); const p = url.pathname;
   try {
     if (p === '/api/stream') {

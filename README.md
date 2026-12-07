@@ -1,3 +1,13 @@
+---
+title: Code Blue
+emoji: 🚑
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 #  Code Blue — full journey mock (HMIS 2.0 web + mobile + live view)
 
 Separate mock application. **Synthetic data only · POC, not for production.** Needs only Node.js (no `npm install`).
