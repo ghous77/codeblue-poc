@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Blue · from one tap to a closed record</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1222;color:#e8eefc;font-family:"Segoe UI",system-ui,Roboto,sans-serif}
+a{color:#9cc3ff}
+.nav{height:56px;display:flex;align-items:center;gap:6px;padding:0 14px;background:#101a30;border-bottom:1px solid #22355e;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:9px;margin-right:12px}.brand svg{width:30px;height:30px;background:#fff;border-radius:6px;padding:2px}
+.brand b{font-size:14px;display:block}.brand small{color:#ef9a4b;font-weight:700;font-size:10.5px;letter-spacing:.5px}
+.nav button{background:#17253f;color:#93a3c4;border:1px solid #22355e;border-radius:20px;padding:7px 13px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.nav button.on{background:#ef9a4b;color:#1a1206;border-color:#ef9a4b;font-weight:700}
+.nav button .n{display:inline-block;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.12);margin-right:5px;font-size:11px;line-height:18px;text-align:center}
+.nav .sp{flex:1}.nav .poc{font-size:10px;color:#ffb4b4;background:#3a1620;border-radius:4px;padding:3px 8px}
+section{display:none;position:absolute;top:56px;bottom:0;left:0;right:0;overflow:auto;padding:18px 22px}
+section.on{display:block}
+section.full{padding:0;overflow:hidden}section.full iframe{width:100%;height:100%;border:0;display:block}
+h1{font-size:28px;margin:0 0 4px}h1 em{font-style:normal;color:#ef9a4b}.lead{color:#93a3c4;font-size:15px;margin:0 0 16px;max-width:1100px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.card{background:#131f36;border:1px solid #22355e;border-radius:12px;padding:14px}
+.card h3{margin:0 0 8px;font-size:13px;color:#93a3c4;text-transform:uppercase;letter-spacing:.8px}
+.img{width:100%;border-radius:10px;cursor:zoom-in;border:1px solid #22355e}
+video{width:100%;border-radius:10px;background:#000;border:1px solid #22355e}
+.vtabs{display:flex;gap:6px;margin-bottom:8px}.vtabs button{background:#17253f;color:#e8eefc;border:1px solid #22355e;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px}.vtabs button.on{background:#4f8ef7;border-color:#4f8ef7}
+ul.g{margin:0;padding-left:18px;line-height:1.65}ul.g li b{color:#fff}
+.gap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.gap div{background:#2a1418;border:1px solid #6a2c2c;border-radius:10px;padding:10px;font-size:13px}.gap div b{display:block;color:#ff9b9b;margin-bottom:3px}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.pt{background:#17253f;border:1px solid #2a3d63;border-radius:12px;padding:12px}.pt .k{font-size:11px;color:#ef9a4b;font-weight:800;letter-spacing:.8px}.pt b{display:block;margin:4px 0;font-size:14.5px}.pt span{color:#93a3c4;font-size:12.5px;line-height:1.45}
+.quote{border-left:4px solid #ef9a4b;background:#1c1a14;padding:12px 14px;border-radius:0 10px 10px 0;font-size:15px;margin:10px 0}
+.steps8{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.steps8 div{background:#131f36;border:1px solid #22355e;border-radius:10px;padding:10px;font-size:12.5px;color:#c9d4ec}.steps8 div b{display:block;color:#ef9a4b;font-size:11px;letter-spacing:.6px}
+.cta{display:inline-block;background:#ef9a4b;color:#1a1206;font-weight:800;border-radius:10px;padding:11px 18px;text-decoration:none;margin-top:12px;border:0;cursor:pointer;font:inherit}
+.cta.blue{background:#4f8ef7;color:#fff}
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}table.cmp th,table.cmp td{border-bottom:1px solid #22355e;padding:9px 8px;text-align:left;vertical-align:top}
+table.cmp th{color:#93a3c4;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px}table.cmp td:nth-child(2){color:#ffb0b0}table.cmp td:nth-child(3){color:#8ff0bd}
+.links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.links a{background:#17253f;border:1px solid #2a3d63;border-radius:12px;padding:12px;text-decoration:none;color:#e8eefc}.links a b{display:block}.links a span{color:#93a3c4;font-size:12px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;display:none;align-items:center;justify-content:center;cursor:zoom-out}.zoom img{max-width:98%;max-height:98%}
+.hmisframe{height:calc(100vh - 230px);min-height:420px;border:1px solid #22355e;border-radius:10px;overflow:hidden;background:#fff}.hmisframe iframe{width:100%;height:100%;border:0}
+.kbd{font-size:11px;color:#93a3c4}
+</style>
+</head><body>
+<div class="nav">
+  <div class="brand"><span id="logo"></span><div><b>Code Blue</b><small>FROM ONE TAP TO A CLOSED RECORD</small></div></div>
+  <button data-s="0"><span class="n">1</span>Problem</button>
+  <button data-s="1"><span class="n">2</span>HMIS 2.0 Code Blue</button>
+  <button data-s="2"><span class="n">3</span>Critical care input</button>
+  <button data-s="3"><span class="n">4</span>Live: web + mobile</button>
+  <button data-s="4"><span class="n">5</span>Outcome</button>
+  <div class="sp"></div><span class="kbd">← → to move</span><span class="poc">POC · synthetic data · not for production</span>
+</div>
+
+<!-- 1. Problem definition -->
+<section id="s0">
+  <h1>Code Blue: <em>the problem</em></h1>
+  <p class="lead">A 58-year-old man on the ward becomes unresponsive. Every second counts — but today the alert, the team, the record and the follow-up depend on phone calls, memory and paper.</p>
+  <div class="two">
+    <div><img class="img" src="/media/problem.jpeg" alt="Problem definition" data-zoom></div>
+    <div class="card"><h3>Videos</h3>
+      <div class="vtabs"><button class="on" data-v="current.mp4">Current Code Blue (HMIS today)</button><button data-v="proposed.mp4">Code Blue proposed (n8n POC)</button></div>
+      <video id="v0" src="/media/current.mp4" controls preload="metadata"></video>
+      <ul class="g" style="margin-top:12px">
+        <li><b>No live alarm</b> from HMIS — the team is reached by phone and overhead calls.</li>
+        <li><b>No on-call directory:</b> the roster does not show who actually took the duty.</li>
+        <li><b>No escalation</b> when a call is not answered.</li>
+        <li><b>Recorded after the event</b>, from memory, in the HMIS Code Blue Form.</li>
+        <li><b>No response-time KPIs</b> or audit trail for governance.</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2. HMIS today -->
+<section id="s1">
+  <h1>HMIS 2.0 · <em>Code Blue screen</em> — the journey starts here</h1>
+  <p class="lead">Doctor module → Launch Point → patient → Encounter → Assessment → CPR Assessment → <b>Code Blue Form</b>. This is the existing Code Blue screen (mock of UAT) for the journey's patient, F. Siddiqui, Bed 12. Today it is filled in by hand during or after the event. <b>Press CODE BLUE (top right)</b> on this screen to start the new journey for this patient.</p>
+  <div class="hmisframe"><iframe src="/hmis?embed=1#/encounter/GM8/12" title="HMIS 2.0 Code Blue screen (mock)"></iframe></div>
+  <div class="gap"><div><b>Live alarm</b>Not in HMIS</div><div><b>Paging the code team</b>Not in HMIS</div><div><b>On-call roster / sign-on</b>Not in HMIS</div><div><b>Response-time tracking</b>Not in HMIS</div></div>
+</section>
+
+<!-- 3. Critical care input -->
+<section id="s2">
+  <h1>Critical care input · <em>Dr. Komal</em></h1>
+  <p class="lead">After the first demonstration, the head of critical care added how Code Blue communication should work: bed mapping when the code is triggered, real-time documentation, and closing the loop.</p>
+  <div class="two">
+    <div>
+      <div class="pts">
+        <div class="pt"><div class="k">SERVICE 1</div><b>On-call directory</b><span>Who has actually taken each duty right now, with a fixed number and a backup.</span></div>
+        <div class="pt"><div class="k">SERVICE 2</div><b>Event service</b><span>Each trigger gets a unique ID and time stamp — one event, one patient.</span></div>
+        <div class="pt"><div class="k">SERVICE 3</div><b>Notify &amp; escalate</b><span>Reach the person on duty, wait for acknowledgement, escalate if none, close the loop with the sender.</span></div>
+      </div>
+      <div class="card" style="font-size:13px;color:#c9d4ec"><b>Shared foundations:</b> telephony and duty phones · one integration layer for HMIS and other apps · shared staff and location data · an audit trail that also gives response-time indicators.</div>
+      <div class="quote"><b>What matters most clinically:</b> being on the roster, or present in the hospital, does not confirm who has taken responsibility. A sign-on at handover lets the directory reflect who is actually on duty.</div>
+      <div class="steps8">
+        <div><b>STEP 1</b>Any desktop. One Code Blue tab — bed map opens.</div>
+        <div><b>STEP 2</b>Tap the bed. Nothing to type. One event, timer starts.</div>
+        <div><b>STEP 3</b>The ward hears it first: nurse calls + UR announcement on ward speakers.</div>
+        <div><b>STEP 4</b>Calls ring until answered. 60 s or "Can't come" → senior on call.</div>
+        <div><b>STEP 5</b>One person records. Everyone else watches.</div>
+        <div><b>STEP 6</b>A senior takes over. The record follows.</div>
+        <div><b>STEP 7</b>Tap it as it happens. The summary builds itself.</div>
+        <div><b>STEP 8</b>Verify, sign, close → HMIS codebook + pharmacy restock.</div>
+      </div>
+      <button class="cta" data-s="3">See it working · live web + mobile ›</button>
+    </div>
+    <div class="card"><h3>Her video · "from tap to close"</h3><video src="/media/komal.mp4" controls preload="metadata"></video>
+      <div style="font-size:12.5px;color:#93a3c4;margin-top:8px">Her <b>CodeBlue OS</b> live-code screen is the responder app's recorder, input for input: presenting rhythm, TOTAL / CPR timers, SHOCKS · CYCLES · EPI · CALC · BICARB counters, ACLS prompt banner, PULSE CHECK → rhythm, SHOCK (energy protocol), GIVE EPI (early-dose warning), AMIO 300/150, atropine / pacing / drips, AIRWAY, medication library &amp; dose reference, capnography (EtCO₂), H's &amp; T's, prior time &amp; doses (estimates), ROSC → vitals &amp; post-arrest care, TERMINATE (TOD, futility / DNR), Patient &amp; Team, and the Code Blue Record (clinical report, analytics debrief, EMR note, FINAL — LOCKED, amendment via ERC). The same screen runs in the HMIS web portal (Live Code) and on the phones, with her start screen, session resume, simulation (mock code), decision support, debrief, Run Check and New code — same patient. Linked to HMIS, the on-call directory and the team's phones.</div></div>
+  </div>
+</section>
+
+<!-- 4. Live -->
+<section id="s3" class="full"><iframe id="liveF" data-src="/live" allow="autoplay"></iframe></section>
+
+<!-- 5. Outcome -->
+<section id="s4">
+  <h1>Outcome: <em>one tap → a closed, auditable record</em></h1>
+  <p class="lead">What changes for the patient, the team and governance.</p>
+  <div class="card"><table class="cmp"><thead><tr><th>Area</th><th>Today</th><th>With Code Blue</th></tr></thead><tbody>
+    <tr><td>Starting a code</td><td>Phone calls / overhead call, location given verbally</td><td>CODE BLUE on every HMIS screen → tap the bed; location, MRN, name from HMIS</td></tr>
+    <tr><td>Who is on duty</td><td>Roster, unclear who has taken responsibility</td><td>On-call directory with sign-on at handover, fixed numbers and backups</td></tr>
+    <tr><td>Reaching the team</td><td>Calls may be missed, no acknowledgement</td><td>Ward call + UR ward-speaker announcement; crash calls ring until acknowledged</td></tr>
+    <tr><td>No answer</td><td>Noticed late, if at all</td><td>Automatic escalation at 60 s or on "Can't come" to the senior on call; supervisor if still silent</td></tr>
+    <tr><td>Documentation</td><td>Form filled after the event from memory</td><td>One recorder on Dr. Komal's CodeBlue OS screen, taps as it happens; record follows the code leader; report, debrief analytics and EMR note build themselves</td></tr>
+    <tr><td>Closing the loop</td><td>Manual filing, trolley restock by phone</td><td>Verify, sign, close → HMIS form filed to MRN and locked; pharmacy gets list + seal no.</td></tr>
+    <tr><td>Governance</td><td>No response-time data</td><td>KPIs (ack, arrival, first shock, adrenaline, CPR fraction) from a hash-chained audit trail</td></tr>
+  </tbody></table></div>
+  <div class="links">
+    <a href="/hmis#/records" target="_blank"><b>📒 HMIS codebook</b><span>Filed &amp; locked Code Blue Forms</span></a>
+    <a href="/hmis#/kpis" target="_blank"><b>📈 Response KPIs</b><span>Per event, from the audit trail</span></a>
+    <a href="/hmis#/directory" target="_blank"><b>☎️ On-call directory</b><span>Who has actually signed on</span></a>
+    <a href="/hmis#/audit" target="_blank"><b>🛡️ Audit trail</b><span>SHA-256 hash chain, verified</span></a>
+    <a href="/hmis" target="_blank"><b>🖥️ HMIS 2.0 mock</b><span>Open the web app on its own</span></a>
+    <a href="/m" target="_blank"><b>📱 Mobile app</b><span>Open on a phone: <span id="lan"></span></span></a>
+    <a href="/live" target="_blank"><b>🖥️+📱 Live view</b><span>HMIS and phones in one window</span></a>
+    <a href="/media/komal.mp4" target="_blank"><b>🎬 Dr. Komal's video</b><span>From tap to close</span></a>
+  </div>
+  <p class="lead" style="margin-top:16px;font-size:12.5px">Not in this mock: real HMIS / .NET integration, SSO, telephony and native push when the app is closed, HTTPS, clinical sign-off of roles, thresholds and message text. Communication support only — clinical decisions stay with the clinical team.</p>
+</section>
+
+<div class="zoom" id="zoom"><img alt=""></div>
+<script src="/cb.js"></script>
+<script>
+document.getElementById('logo').innerHTML = CB.LOGO;
+// media not shipped with the online copy: show a neat placeholder instead of a broken player
+document.addEventListener('error', (e) => { const el = e.target; if (!el || !/^(IMG|VIDEO)$/.test(el.tagName) || !(el.getAttribute('src') || '').startsWith('/media/') || el.dataset.na) return; el.dataset.na = 1; const d = document.createElement('div'); d.className = el.className; d.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:180px;border:1px dashed #94a3b8;border-radius:10px;color:#64748b;font-size:14px;background:#f8fafc;text-align:center;padding:16px'; d.textContent = (el.tagName === 'VIDEO' ? '🎬 Video' : '🖼 Image') + ' not available in the online copy'; el.replaceWith(d); }, true);
+let cur = 0;
+function go(i) {
+  cur = Math.max(0, Math.min(4, i));
+  document.querySelectorAll('section').forEach((s, k) => s.classList.toggle('on', k === cur));
+  document.querySelectorAll('.nav button').forEach((b) => b.classList.toggle('on', +b.dataset.s === cur));
+  if (cur === 3) { const f = document.getElementById('liveF'); if (!f.src) f.src = f.dataset.src; }
+  document.querySelectorAll('video').forEach((v) => { if (!v.closest('section.on')) v.pause(); });
+  history.replaceState(null, '', '#' + (cur + 1));
+}
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('[data-s]'); if (s) go(+s.dataset.s);
+  const v = e.target.closest('[data-v]'); if (v) { document.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', b === v)); const el = document.getElementById('v0'); el.src = '/media/' + v.dataset.v; el.play().catch(() => {}); }
+  const z = e.target.closest('[data-zoom]'); if (z) { const zz = document.getElementById('zoom'); zz.querySelector('img').src = z.src; zz.style.display = 'flex'; }
+  if (e.target.closest('#zoom')) document.getElementById('zoom').style.display = 'none';
+});
+addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || cur === 3) return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+go((parseInt(location.hash.slice(1)) || 1) - 1);
+CB.api('GET', '/api/config').then((c) => { document.getElementById('lan').textContent = c.lan ? `http://${c.lan}:${c.port}/m` : 'same Wi-Fi'; });
+</script>
+</body></html>

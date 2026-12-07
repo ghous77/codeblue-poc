@@ -1,0 +1,103 @@
+/* CodeBlue OS — Dr. Komal's live-code screen. Shared by the HMIS web portal (/hmis) and the responder app (/m). */
+.osx,.osx-sheet{--bg:#0d1628;--bg2:#131f36;--card:#18284a;--card2:#1e3157;--line:#2a3d63;--txt:#e8eefc;--mut:#93a3c4;color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:14px}
+.osx button,.osx-sheet button{font:inherit;cursor:pointer;border:0;color:inherit}
+.osx .muted,.osx-sheet .muted{color:var(--mut)}.osx .small,.osx-sheet .small{font-size:11.5px}
+.osx .big{display:block;width:100%;padding:13px;border-radius:10px;font-weight:700;font-size:15px;margin-top:10px}
+.osx .lnk,.osx-sheet .lnk{background:none;color:#5aa2ff;padding:0;font-size:11.5px;text-decoration:underline}
+.osx label.f,.osx-sheet label.f{display:block;font-size:11.5px;color:var(--mut);margin-top:10px}
+.osx select,.osx-sheet select,.osx-sheet input[type=text],.osx-sheet input[type=time]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:9px;font:inherit;margin-top:4px}
+.os-vo{background:#1b2a4a;border:1px dashed #4a6496;border-radius:12px;padding:12px;margin-bottom:10px}.os-vo .k{font-size:10.5px;color:var(--mut);letter-spacing:1px;font-weight:700}
+.os-take{background:#ef9a4b;color:#1a1206;padding:10px!important;margin-top:8px}
+.os-log{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;max-height:360px;overflow:auto}
+.os-log .e{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}.os-log .e:last-child{border-bottom:0}
+.os-log .e b{font-variant-numeric:tabular-nums;color:var(--mut);font-weight:600}.os-log .e.rosc span{color:#f6b26b;font-weight:700}.os-log .e.est span{font-style:italic}
+.os-recby{font-size:12px;color:var(--mut)}.os-recby b{color:var(--txt)}
+.os-sim{background:#2a1f4a;border:1px solid #9a6cf0;border-radius:10px;padding:8px 10px;font-size:12px;margin-bottom:8px}.os-sim span{color:#d9c9ff}
+.os-startp .os-rh{margin-top:4px}.os-notyet{display:block;width:100%;margin-top:5px;background:var(--card2);border:1px dashed var(--line)!important;border-radius:10px;padding:8px;font-size:12px;color:var(--mut)}.os-notyet.sel{border-color:#5aa2ff!important;color:#fff}
+.os-tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.os-tg button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px;font-weight:700;font-size:12px}.os-tg button.on{background:#2b4c8f;border-color:#5aa2ff}
+.os-sec{margin-top:10px;font-size:11px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}.os-sec b{color:#6ee7a5}
+.os-resume{border-color:#f4b740;background:#3a2a08;color:#ffe2a6}
+.os-ttm{border-color:#5aa2ff;background:#122a55}
+.os-mini{float:right;background:#2b4c8f;color:#fff;border-radius:8px;padding:3px 8px;font-size:10.5px;font-weight:800}
+.os-an{border-top:1px solid var(--line);padding:6px 0;font-size:12px;overflow:hidden}.os-an b{display:block;color:#ffd08a}.os-an span{color:var(--mut)}
+.dref i{display:block;font-style:normal;color:#ffd08a;font-size:11px}
+.chip.off{opacity:.6}
+.osx-sheet{position:fixed;inset:0;background:rgba(5,10,20,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.osx-sheet .in{background:var(--bg2);width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:14px;max-height:85%;overflow:auto;border-top:1px solid var(--line)}
+.osx-sheet h3{margin:0 0 8px;font-size:15px}
+.osx.wide .os-2 .os-shock{min-height:130px}.osx.wide .os-cnt b{font-size:24px}.osx.wide .os-top b{font-size:28px}
+/* ---------- CodeBlue OS recorder (Dr. Komal's live-code screen) ---------- */
+.os{display:flex;flex-direction:column;gap:8px}
+.os-top{display:flex;align-items:center;gap:12px;background:#0a1220;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.os-top small,.os-cnt small,.os-card>small{display:block;font-size:9.5px;color:var(--mut);letter-spacing:1px;font-weight:700}
+.os-top b{font-size:22px;font-variant-numeric:tabular-nums;font-family:Consolas,monospace}
+.os-top .sp{flex:1}.bl{color:#5aa2ff}.am{color:#f4b740}.rd{color:#ff6363}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}
+.chip.g{color:#6ee7a5;border-color:#1f6b45}.chip.on{background:#2b4c8f;color:#fff}
+.os-cnt{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.os-cnt>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 2px}.os-cnt b{font-size:19px;font-family:Consolas,monospace}
+.os-banner{border-radius:10px;padding:10px;font-weight:800;font-size:12.5px;text-align:center;letter-spacing:.3px;text-transform:none}
+.c-red{background:#7a1420;color:#fff;border:1px solid #ff5a5a;animation:osb 1s infinite alternate}.c-blue{background:#123a7a;color:#dbe8ff;border:1px solid #4f8ef7;animation:osb 1s infinite alternate}
+.c-amber{background:#5b3d08;color:#ffe2a6;border:1px solid #f4b740}.c-purple{background:#3d1f6b;color:#e6d4ff;border:1px solid #9a6cf0}
+.c-teal{background:#0d4645;color:#bff3ef;border:1px solid #2bb3ad}.c-green{background:#0f4a2c;color:#c6f6da;border:1px solid #2fbf71}.c-grey{background:#2a3347;color:#d0d8ea;border:1px solid #4a5570}
+@keyframes osb{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+.os-prior{background:none;border:1px dashed #4a6496;border-radius:10px;padding:8px;font-size:11.5px;color:#a9bde6;text-align:left}
+.os-rh{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.os-rh button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 2px;font-size:11.5px;font-weight:700}
+.os-rh button.sel{background:#2b4c8f;border-color:#5aa2ff}.os-rh button.sel.red{background:#a3192a;border-color:#ff6363}
+.os-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.os-2.tight{gap:6px}.os-col{display:flex;flex-direction:column;gap:6px}
+.os-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.os-card>b{display:block;font-size:24px;font-family:Consolas,monospace;margin:2px 0 6px}
+.os-h{font-weight:800;letter-spacing:.6px;margin-bottom:6px}
+.os-btn{display:block;width:100%;border-radius:10px;padding:10px;font-weight:800;font-size:12.5px;margin-top:6px}
+.os-btn.bl{background:#2f6fe0;color:#fff}.os-btn.gr{background:#1f9d5c;color:#fff}.os-btn.rd{background:#b3202f;color:#fff}
+.os-btn.ol{background:transparent;border:1px solid #4f8ef7;color:#9cc2ff}.os-btn.ol.am{border-color:#f4b740;color:#f4c770}.os-btn.big2{padding:14px;font-size:14px}
+.os-shock{background:linear-gradient(#e0323f,#a3192a);color:#fff;border-radius:14px;font-weight:900;font-size:17px;padding:14px 6px;min-height:118px;box-shadow:0 0 18px rgba(239,75,75,.35)}
+.os-epi{background:#b57a10;color:#fff;border-radius:12px;padding:12px 6px;font-weight:800}
+.os-g{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 4px;font-weight:800;font-size:12px}
+.os-epi.tall,.os-g.tall{min-height:84px}
+.os-4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.os-4 button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 2px;font-size:10.5px;font-weight:800;min-height:52px}
+.os-4 button.done{border-color:#2fbf71;color:#6ee7a5}
+.os-vit{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.os-vit input,.os-card input,.os-in input{width:100%;background:#0a1220;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 6px;font:inherit}
+.os-rosc{text-align:center;background:#0f4a2c;border-color:#2fbf71;color:#c6f6da;font-weight:900;font-size:18px}
+.os-pr{display:block;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-top:5px}
+.os-pr small{display:block;color:var(--mut);font-size:10.5px}.os-pr.done{border-color:#2fbf71}.os-pr.done b{color:#6ee7a5}
+.os-bot{position:sticky;bottom:-12px;display:flex;gap:6px;background:var(--bg);padding:8px 0 4px;z-index:3}
+.os-bot button{flex:1;border-radius:12px;padding:13px 4px;font-weight:900;font-size:13.5px}
+.os-bot .gr{background:#1f9d5c;color:#fff}.os-bot .gy{background:#3a4560;color:#fff}.os-bot .ic{flex:0 0 52px;background:var(--card2);border:1px solid var(--line)}
+.os-start{background:#1f9d5c;color:#fff;margin-top:10px}
+.os button[disabled],.os-rh button[disabled]{opacity:.45;cursor:not-allowed}
+.os-pk{display:grid;gap:7px}.os-pk.two{grid-template-columns:1fr 1fr}.os-pk.four{grid-template-columns:repeat(3,1fr)}
+.os-pk button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 6px;font-weight:800}
+.os-pk button.red{background:#a3192a;border-color:#ff6363}.os-pk button.grn{background:#1f9d5c;border-color:#2fbf71}
+.sh-h{display:flex;justify-content:space-between;align-items:center}.sh-h .x{font-size:16px;text-decoration:none;color:var(--mut)}
+.dref{border-bottom:1px solid var(--line);padding:7px 0;font-size:12px}.dref b{display:block}.dref span{color:var(--mut)}
+.htb{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px;margin-top:5px;font-size:12px}
+.htb span{color:#9cc2ff}
+.kvp{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}.kvp span{color:var(--mut)}
+.os-log .cat,.log .cat{font-style:normal;font-size:9px;color:#9cc2ff;border:1px solid #2a4a80;border-radius:4px;padding:0 3px;margin-right:2px}
+.rrwrap{border-radius:12px;margin:8px 0;overflow-x:auto}.rrwrap .rr .mets{grid-template-columns:1fr 1fr}
+
+/* Rhythm bar — always visible, one tap from any state (arrest, ROSC, other tabs, HMIS alarm bar) */
+.os-rbar{position:sticky;top:-12px;z-index:6;background:var(--bg);padding:8px 0 6px;margin:0 0 2px}
+.osx.wide .os-rbar{top:-12px}
+.os-rbar .lbl{font-size:10px;letter-spacing:1px;color:var(--mut);font-weight:700;margin:0 2px 5px}
+.os-rbar .lbl b{color:#fff;letter-spacing:.3px;font-size:11px}.os-rbar .lbl span{font-weight:600}
+.os-rbar .seg{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1.1fr;gap:3px;background:#0a1220;border:1px solid var(--line);border-radius:12px;padding:3px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.os-rbar .seg button{border-radius:9px;padding:10px 2px;font-weight:800;font-size:12.5px;color:#c9d6f2;background:transparent;transition:background .12s,color .12s,transform .05s;min-height:40px}
+.os-rbar .seg button:not([disabled]):hover{background:#1e3157;color:#fff}
+.os-rbar .seg button:not([disabled]):active{transform:scale(.97)}
+.os-rbar .seg button:focus-visible{outline:2px solid #5aa2ff;outline-offset:1px}
+.os-rbar .seg button.on{background:#2b4c8f;color:#fff;box-shadow:inset 0 0 0 1px #5aa2ff}
+.os-rbar .seg button.vf.on{background:#b3202f;box-shadow:inset 0 0 0 1px #ff6363}
+.os-rbar .seg button.rosc{color:#8ff0bd}.os-rbar .seg button.rosc.on{background:#1f9d5c;color:#fff;box-shadow:inset 0 0 0 1px #6ee7a5}
+.os-rbar .seg button[disabled]{opacity:.55;cursor:default}
+.os-rbar.compact{position:static;background:none;padding:0;margin:0}
+.os-rbar.compact .seg{box-shadow:none}
+/* in the HMIS red alarm bar */
+.alarm-rb{display:inline-block;margin-left:auto;font-size:11px}
+.alarm-rb .os-rbar .seg{grid-template-columns:repeat(5,auto);background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.25)}
+.alarm-rb .os-rbar .seg button{padding:3px 9px;min-height:0;font-size:11px;color:#fff}
+.alarm-rb .os-rbar .seg button.on{background:#fff;color:#b91c1c;box-shadow:none}.alarm-rb .os-rbar .seg button.rosc.on{background:#dcfce7;color:#166534}

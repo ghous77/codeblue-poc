@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Blue · Live: HMIS + mobile</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1222;color:#e8eefc;font-family:"Segoe UI",system-ui,Roboto,sans-serif;overflow:hidden}
+button,select{font:inherit}
+.bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#101a30;border-bottom:1px solid #22355e}
+.bar .t{font-weight:700;font-size:14px}.bar .t small{display:block;color:#93a3c4;font-weight:500;font-size:10.5px}
+.bar .sp{flex:1}
+.b{background:#1e3157;color:#e8eefc;border:1px solid #2a3d63;border-radius:7px;padding:6px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+.b.org{background:#ef9a4b;color:#1a1206;border-color:#ef9a4b;font-weight:700}.b.red{background:#d2232a;border-color:#d2232a;font-weight:700}
+.b.on{outline:2px solid #4f8ef7}
+.steps{display:flex;gap:4px;padding:6px 12px;background:#0d1628;border-bottom:1px solid #22355e;overflow:auto}
+.steps span{font-size:11px;padding:4px 9px;border-radius:20px;background:#17253f;color:#93a3c4;white-space:nowrap}
+.steps span.on{background:#ef9a4b;color:#1a1206;font-weight:700}.steps span.done{background:#11402a;color:#8ff0bd}
+.stage{position:absolute;top:84px;bottom:58px;left:0;right:0;display:flex;gap:10px;padding:10px}
+.web{flex:1.15;min-width:0;display:flex;flex-direction:column}
+.web .lbl,.ph .lbl{font-size:11px;color:#93a3c4;margin-bottom:5px;display:flex;gap:6px;align-items:center}
+.web .lbl b,.ph .lbl b{color:#e8eefc}
+.browser{flex:1;border-radius:10px;overflow:hidden;background:#fff;display:flex;flex-direction:column;border:1px solid #2a3d63}
+.browser .chrome{height:28px;background:#e5e7eb;display:flex;align-items:center;gap:6px;padding:0 10px;color:#374151;font-size:11px}
+.browser .chrome i{width:10px;height:10px;border-radius:50%;background:#f87171;display:inline-block}.browser .chrome i:nth-child(2){background:#fbbf24}.browser .chrome i:nth-child(3){background:#34d399}
+.browser .chrome .url{background:#fff;border-radius:12px;padding:2px 12px;margin-left:10px;flex:1;max-width:520px}
+.browser iframe{flex:1;border:0;width:100%}
+.phones{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:8px}
+.ph{display:flex;flex-direction:column;align-items:center;min-height:0}
+.ph .lbl{justify-content:center;text-align:center;line-height:1.2;flex-direction:column;gap:1px;margin:0 0 4px}
+.ph .lbl select{background:#17253f;color:#e8eefc;border:1px solid #2a3d63;border-radius:5px;font-size:10.5px;max-width:170px}
+.frame{position:relative;flex:1;width:100%;min-height:0;display:flex;justify-content:center}
+.dev{position:absolute;top:0;width:380px;height:780px;border-radius:44px;background:#05080f;padding:12px;box-shadow:0 0 0 2px #2a3d63, 0 10px 30px rgba(0,0,0,.5);transform-origin:top center;transition:box-shadow .3s}
+.dev::before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);width:110px;height:24px;background:#05080f;border-radius:0 0 14px 14px;z-index:2}
+.dev iframe{width:100%;height:100%;border:0;border-radius:34px;background:#0d1628}
+.dev.ring{animation:ring .6s infinite alternate}
+@keyframes ring{from{box-shadow:0 0 0 3px #ef4b4b,0 0 30px 6px rgba(239,75,75,.7)}to{box-shadow:0 0 0 3px #ef9a4b,0 0 10px 2px rgba(239,75,75,.2)}}
+.dev.ring.ward{animation-name:ringw}@keyframes ringw{from{box-shadow:0 0 0 3px #ef9a4b,0 0 30px 6px rgba(239,154,75,.7)}to{box-shadow:0 0 0 3px #4f8ef7,0 0 10px 2px rgba(239,154,75,.2)}}
+.cap{position:absolute;bottom:0;left:0;right:0;height:58px;background:#101a30;border-top:1px solid #22355e;display:flex;align-items:center;gap:14px;padding:0 14px}
+.cap .st{background:#ef9a4b;color:#1a1206;font-weight:800;border-radius:6px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.cap .tx{font-size:14px;line-height:1.35;flex:1}
+.cap .tick{font-size:11px;color:#93a3c4;max-width:38%;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.unlock{position:fixed;inset:0;background:rgba(5,10,20,.82);z-index:50;display:grid;place-items:center;text-align:center}
+.unlock div{background:#101a30;border:1px solid #ef9a4b;border-radius:14px;padding:26px 34px;max-width:520px}
+.unlock h2{margin:0 0 6px}.unlock p{color:#93a3c4}
+.layout-web .phones{display:none}.layout-phones .web{display:none}
+body.flash .stage{animation:fl .4s 6 alternate}@keyframes fl{to{background:rgba(239,75,75,.25)}}
+</style>
+</head><body>
+<div class="bar">
+  <div class="t">Code Blue · live view<small>HMIS 2.0 web + responder phones, one browser window, one server clock</small></div>
+  <div class="sp"></div>
+  <button class="b" id="lay">Layout: both</button>
+  <label style="font-size:11px;color:#93a3c4">Escalate after <select id="esc" class="b" style="padding:4px"><option value="20">20 s (demo)</option><option value="30">30 s</option><option value="60">60 s (policy)</option></select></label>
+  <button class="b" id="snd">🔊 Sound on</button>
+  <button class="b" id="reset">Reset</button>
+  <button class="b org" id="auto">▶ Auto-play full journey</button>
+  <a class="b" href="/" target="_top" style="text-decoration:none">↩ Journey</a>
+</div>
+<div class="steps" id="steps"></div>
+<div class="stage" id="stage">
+  <div class="web"><div class="lbl">🖥️ <b>HMIS 2.0 (UAT)</b> · ward desk / tablet · <span id="deskLbl"></span></div>
+    <div class="browser"><div class="chrome"><i></i><i></i><i></i><span class="url">hmis-uat.hospital.local/<span id="hash">encounter/GM8/12</span> <span style="color:#9ca3af">(mock)</span></span></div><iframe id="hmis" src="/hmis?embed=1#/encounter/GM8/12" allow="autoplay"></iframe></div></div>
+  <div class="phones" id="phones"></div>
+</div>
+<div class="cap"><span class="st" id="capSt">READY</span><div class="tx" id="capTx">Press <b>CODE BLUE</b> in HMIS and tap a bed — or press <b>▶ Auto-play</b>. Every phone rings in real time; each answer shows up in HMIS at once.</div><div class="tick" id="tick"></div></div>
+<div class="unlock" id="unlock"><div><h2>🔊 Enable alarm sound</h2><p>Browsers only allow sound after a click. Crash calls beep until answered, escalations chime, and the ward speaker announces "Code Blue, Bed n" ×3.</p><button class="b org" style="font-size:15px;padding:10px 22px">Enable sound &amp; start</button></div></div>
+<script src="/cb.js"></script>
+<script>
+'use strict';
+const STEPS = ['1 · HMIS 2.0 Code Blue screen', '2 · Tap the bed', '3 · Ward hears it first', '4 · Calls ring until answered', '5 · One person records', '6 · Senior takes over', '7 · Tap it as it happens', '8 · Verify, sign, close', '9 · Filed in HMIS · pharmacy · KPIs'];
+let PHONES = (CB.qs.get('phones') || 'n1,n2,d1,d3,d5,d6').split(',');
+const ROLE = { n1: 'Ward nurse on shift · first recorder', n2: 'Ward nurse on shift', d1: 'Code leader set', d3: 'Airway set', d5: 'Medicine on call', d6: 'Senior registrar (backup)', d2: 'Senior ER (backup)', d4: 'Consultant anaesthetist', d7: 'ICU on call', d8: 'ICU consultant', p1: 'Pharmacy', ur1: 'Unit receptionist', n3: 'Ward 7 nurse', n4: 'ER nurse' };
+let cfg, snap, auto = null, stepOn = -1, layout = 0;
+const $ = (id) => document.getElementById(id);
+
+function buildSteps() { $('steps').innerHTML = STEPS.map((s, i) => `<span class="${i === stepOn ? 'on' : i < stepOn ? 'done' : ''}">${s}</span>`).join(''); }
+function cap(step, text) { stepOn = step; $('capSt').textContent = step >= 0 ? 'STEP ' + STEPS[step].split(' · ')[0] : 'LIVE'; $('capTx').innerHTML = text; buildSteps(); }
+function buildPhones() {
+  $('phones').innerHTML = PHONES.map((id, i) => `<div class="ph"><div class="lbl"><select data-i="${i}">${cfg.staff.map((s) => `<option value="${s.id}" ${s.id === id ? 'selected' : ''}>${s.name}</option>`).join('')}</select><span>${ROLE[id] || ''}</span></div>
+    <div class="frame"><div class="dev" id="dev-${id}"><iframe id="ph-${id}" src="/m?embed=1&u=${id}" allow="autoplay; vibrate"></iframe></div></div></div>`).join('');
+  fit();
+}
+function fit() {
+  document.querySelectorAll('.frame').forEach((f) => { const s = Math.min(f.clientWidth / 384, f.clientHeight / 784); const d = f.querySelector('.dev'); if (d) d.style.transform = `scale(${Math.max(0.2, s)})`; });
+}
+addEventListener('resize', fit);
+$('phones').addEventListener('change', (e) => { const i = e.target.dataset.i; if (i == null) return; PHONES[i] = e.target.value; buildPhones(); });
+$('lay').onclick = () => { layout = (layout + 1) % 3; document.body.className = ['', 'layout-web', 'layout-phones'][layout]; $('lay').textContent = 'Layout: ' + ['both', 'HMIS only', 'phones only'][layout]; setTimeout(fit, 50); };
+$('snd').onclick = () => { CB.setMuted(!CB.isMuted()); $('snd').textContent = CB.isMuted() ? '🔇 Sound off' : '🔊 Sound on'; };
+$('unlock').onclick = () => { CB.unlock(); $('unlock').remove(); CB.play('ok'); };
+$('esc').onchange = (e) => CB.post('/api/settings', { escalationSec: +e.target.value, by: 'presenter' });
+let resetArm = false;
+$('reset').onclick = async () => { if (!resetArm) { resetArm = true; $('reset').textContent = 'Confirm reset?'; setTimeout(() => { resetArm = false; $('reset').textContent = 'Reset'; }, 3000); return; } resetArm = false; $('reset').textContent = 'Reset'; stopAuto(); await resetAll(); };
+async function resetAll() {
+  await CB.post('/api/reset', { by: 'presenter' }); await CB.post('/api/settings', { escalationSec: +$('esc').value });
+  $('hmis').contentWindow.location.hash = '#/launch'; PHONES.forEach((id) => { const f = $('ph-' + id); if (f) f.src = `/m?embed=1&u=${id}&r=${Date.now()}`; });
+  cap(-1, 'Demo reset. Press <b>CODE BLUE</b> in HMIS and tap a bed — or <b>▶ Auto-play</b>.');
+}
+
+// ---------------------------------------------------------------- real-time alarms for the whole window
+const seenLegs = new Set(), seenEv = new Set(); let firstSnap = true, ringT = null;
+function onSnap(s) {
+  snap = s;
+  const ringing = s.events.filter((e) => e.status === 'ACTIVE').flatMap((e) => e.legs.filter((l) => l.status === 'RINGING'));
+  document.querySelectorAll('.dev').forEach((d) => d.classList.remove('ring', 'ward'));
+  for (const l of ringing) { const d = $('dev-' + l.staffId); if (d) { d.classList.add('ring'); if (l.kind === 'ward') d.classList.add('ward'); } }
+  for (const e of s.events) {
+    if (e.status === 'ACTIVE' && !seenEv.has(e.id)) {
+      seenEv.add(e.id);
+      if (!firstSnap) { document.body.classList.add('flash'); setTimeout(() => document.body.classList.remove('flash'), 2600); CB.play('crash'); setTimeout(() => CB.announce(`Code Blue, ${e.wardShort}, Bed ${e.bed}`, 3), 800); if (!auto) cap(2, `<b>${e.id}</b> created for ${e.location}. The ward hears it first: nurses' phones ring, UR announces on this ward's speakers only. Crash phones ring until answered.`); }
+    }
+    for (const l of e.legs) if (!seenLegs.has(l.legId)) { seenLegs.add(l.legId); if (!firstSnap && l.level) CB.play('escalation'); }
+  }
+  firstSnap = false;
+  const vis = ringing.filter((l) => PHONES.includes(l.staffId));
+  if (vis.length && !ringT) { const go = () => { const r = snap.events.filter((e) => e.status === 'ACTIVE').flatMap((e) => e.legs.filter((l) => l.status === 'RINGING' && PHONES.includes(l.staffId))); if (!r.length) return; CB.play(r.some((l) => l.kind === 'crash') ? 'crash' : 'ward'); }; go(); ringT = setInterval(go, 2400); }
+  if (!vis.length && ringT) { clearInterval(ringT); ringT = null; }
+  const ev = [...s.events].reverse()[0];
+  if (ev) { const t = [...ev.timeline].reverse()[0]; $('tick').textContent = `${ev.id} · T+${CB.mmss(t.at - ev.activatedAt)} · ${t.text}`; }
+  if (+$('esc').value !== s.settings.escalationSec) $('esc').value = String(s.settings.escalationSec);
+  const desk = cfg.wards.find((w) => w.id === s.settings.hmisDesk); $('deskLbl').textContent = desk ? desk.desk : '';
+}
+setInterval(() => { try { $('hash').textContent = $('hmis').contentWindow.location.hash.slice(2) || 'launch'; } catch {} }, 700);
+
+// ---------------------------------------------------------------- auto-play: drives the real screens (same-origin iframes)
+const sleep = (ms) => new Promise((r, j) => { const t = setTimeout(r, ms); auto && auto.timers.push([t, j]); });
+function stopAuto() { if (!auto) return; auto.stop = true; auto.timers.forEach(([t, j]) => { clearTimeout(t); j(new Error('stopped')); }); auto = null; $('auto').textContent = '▶ Auto-play full journey'; $('auto').classList.remove('red'); }
+const doc = (id) => { const f = id === 'hmis' ? $('hmis') : $('ph-' + id); return f && f.contentDocument; };
+async function click(id, sel, tries = 20) {
+  for (let i = 0; i < tries; i++) { const d = doc(id); const el = d && d.querySelector(sel); if (el) { el.click(); return true; } await sleep(250); }
+  return false;
+}
+const ev = () => snap.events.filter((e) => e.status === 'ACTIVE').slice(-1)[0];
+async function entry(staffId, type, value) { const e = ev(); if (!e) return; if (value == null) { if (await click(staffId, `[data-entry="${type}"]`, 2)) return; } await CB.post(`/api/events/${e.id}/entry`, { staffId, type, value }).catch(() => {}); }
+// tap a real button on the phone; fall back to the API only if the button is not on screen
+async function tap(id, sel, type, value) { if (await click(id, sel, 8)) return; const e = ev(); if (e && type) await CB.post(`/api/events/${e.id}/entry`, { staffId: id, type, value }).catch(() => {}); }
+async function typeIn(id, sel, v) { const d = doc(id); const el = d && d.querySelector(sel); if (!el) return false; el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); return true; }
+async function phoneTab(id, tab) { await click(id, `[data-tab="${tab}"]`, 4); }
+async function runAuto() {
+  auto = { stop: false, timers: [] }; $('auto').textContent = '■ Stop auto-play'; $('auto').classList.add('red');
+  try {
+    await CB.post('/api/reset', { by: 'auto-play' }); await CB.post('/api/settings', { escalationSec: 20, hmisDesk: 'GM8' }); $('esc').value = '20';
+    PHONES = ['n1', 'n2', 'd1', 'd3', 'd5', 'd6']; buildPhones(); await sleep(1800);
+    const H = $('hmis').contentWindow;
+    cap(0, 'It starts in <b>HMIS 2.0 — the Code Blue screen</b> as it is today: Doctor → Encounter → Assessment → CPR Assessment → Code Blue Form for F. Siddiqui, 8th floor GM, Bed 12. Today this form is filled in by hand, during or after the arrest.'); H.location.hash = '#/encounter/GM8/12'; await sleep(6000);
+    cap(0, 'New: a <b>CODE BLUE</b> button on this screen (and every HMIS desktop and ward tablet). Pressing it here starts a Code Blue for <b>this patient\'s bed</b>.'); await sleep(3500);
+    await click('hmis', '.cbbtn'); await sleep(2500);
+    cap(1, 'Tap the bed. Nothing to type. The bed map shows every bed, MRN and name straight from HMIS. Whoever finds the arrest starts CPR, then taps the bed.'); await sleep(2500);
+    await click('hmis', '[data-bed="12"]'); await sleep(2200);
+    await click('hmis', '[data-a="confirm"]'); await sleep(1500);
+    cap(2, 'The ward hears it first. Nurses on shift get a call; UR announces <b>"Code Blue, Bed 12" ×3</b> on this ward\'s speakers only. The nearest nurse brings the trolley.'); await sleep(4500);
+    await click('n1', '[data-ack]'); await sleep(1800);
+    cap(3, 'Every crash set and on-call phone gets a call that <b>keeps ringing until it is acknowledged</b>. No answer in 20 s here (60 s in policy), or <b>Can\'t come</b>, escalates to the senior on call from tonight\'s check-in.'); await sleep(2500);
+    await click('d1', '[data-ack]'); await sleep(1800); await click('n2', '[data-ack]'); await sleep(1500); await click('d3', '[data-ack]'); await sleep(1500);
+    cap(4, 'One person records. Nurse R. Noor opens the Code Blue app, linked to HMIS. Total time and CPR time run by themselves. Everyone else can only view.');
+    await click('n1', '[data-a="openapp"]'); await sleep(1200);
+    cap(4, 'One person records — on <b>Dr. Komal\'s CodeBlue OS screen</b>, linked to HMIS: patient, MRN, unit and bed are already filled. Presenting rhythm <b>VF/VT</b> → START LIVE CODE.');
+    await click('n1', '[data-claimrh="VF/VT"]'); await sleep(1000); await click('n1', '[data-claim]'); await sleep(1800);
+    await click('n1', '[data-arrive]'); await sleep(1200);
+    cap(4, 'Red banner: <b>SHOCKABLE RHYTHM: DEFIBRILLATE IMMEDIATELY</b>. One tap on <b>SHOCK 120J</b> (escalating protocol) — exact time, counter goes up, HMIS mirrors it.'); await sleep(2500);
+    await tap('n1', '[data-entry="shock"]', 'shock'); await sleep(1800);
+    await click('d1', '[data-a="openapp"]'); await click('d3', '[data-a="openapp"]'); await click('n2', '[data-a="openapp"]'); await sleep(1500);
+    cap(3, 'Medicine on call has not answered — watch <b>Dr S. Javed</b>\'s phone: at 20 s it escalates to <b>Dr K. Ali</b>, senior registrar on call, and HMIS shows it instantly.');
+    for (let i = 0; i < 40 && !snap.events.some((e) => e.legs.some((l) => l.staffId === 'd6' && l.status === 'RINGING')); i++) await sleep(500);
+    await sleep(2500); await click('d6', '[data-ack]'); await sleep(1500); await click('d6', '[data-a="openapp"]');
+    cap(5, 'A senior takes over. The team taps <b>Arrived at bedside</b>. When the code leader takes over, the running record moves to his phone — same timer, same entries; the first recorder becomes view-only.');
+    await click('d1', '[data-arrive]'); await sleep(900); await click('n2', '[data-arrive]'); await sleep(900); await click('d3', '[data-arrive]'); await sleep(1500);
+    await click('d1', '[data-take]'); await sleep(2500); await click('d6', '[data-arrive]'); await sleep(1000);
+    cap(6, 'Her live-code screen — on the leader\'s phone <b>and</b> in the HMIS web portal (Live Code), same event, same second:<b>PULSE CHECK</b> pauses CPR and asks for the rhythm (&lt;10 s), then <b>SHOCK</b>, <b>RESUME CPR</b>, <b>GIVE EPI</b>, AIRWAY, capnography. Counters, prompts and the live log update on every phone and in HMIS.');
+    { const e = ev(); $('hmis').contentWindow.location.hash = e ? '#/code/' + e.id : '#/command'; }
+    const P = 1500;
+    const pulse = async (rh) => { await tap('d1', '[data-entry="pulse"]', 'pulse'); await sleep(2200); await tap('d1', `.sheet [data-rhythm="${rh}"], [data-rhythm="${rh}"]`, 'rhythm', rh); await sleep(P); };
+    await pulse('VF/VT'); await tap('d1', '[data-entry="shock"]', 'shock'); await sleep(P); await tap('d1', '[data-entry="cpr_resume"]', 'cpr_resume'); await sleep(P);
+    await tap('d1', '[data-a="epi"]', 'med', 'epi'); await sleep(P); await tap('d1', '[data-entry="airway"]', 'airway'); await sleep(P);
+    await tap('d1', '[data-entry="etco2_start"]', 'etco2_start'); await sleep(1200);
+    if (await typeIn('d1', '#etco2', '18')) await tap('d1', '[data-a="etco2"]', 'etco2', 18); else await entry('d1', 'etco2', 18); await sleep(P);
+    cap(6, 'Second cycle: pulse check → still VF/VT → shock 150J → resume → <b>REFRACTORY VF: Consider Amiodarone 300mg</b> → AMIO 300. Every tap is time-stamped by one server clock.');
+    await pulse('VF/VT'); await tap('d1', '[data-entry="shock"]', 'shock'); await sleep(P); await tap('d1', '[data-entry="cpr_resume"]', 'cpr_resume'); await sleep(P);
+    await pulse('VF/VT'); await tap('d1', '[data-entry="shock"]', 'shock'); await sleep(P); await tap('d1', '[data-entry="cpr_resume"]', 'cpr_resume'); await sleep(P);
+    await tap('d1', '[data-med="amio300"]', 'med', 'amio300'); await sleep(P);
+    if (await typeIn('d1', '#etco2', '42')) await tap('d1', '[data-a="etco2"]', 'etco2', 42); else await entry('d1', 'etco2', 42); await sleep(P);
+    cap(6, 'Pulse check: pulse present → <b>ROSC — pulse present (stop CPR)</b>. The phone switches to her post-cardiac-arrest screen: vitals, post-ROSC care checklist, re-arrest, finish record.');
+    await tap('d1', '[data-entry="pulse"]', 'pulse'); await sleep(2200); await tap('d1', '.sheet [data-entry="rosc"], [data-entry="rosc"]', 'rosc'); await sleep(2500);
+    for (const [k, v] of [['sbp', '104'], ['dbp', '66'], ['hr', '92'], ['spo2', '96'], ['gcs', '7']]) await typeIn('d1', `[data-vit="${k}"]`, v);
+    await tap('d1', '[data-a="logvitals"]', 'vitals', { sbp: '104', dbp: '66', hr: '92', spo2: '96', gcs: '7' }); await sleep(P);
+    for (const k of ['Airway Secured', 'Hemodynamics', '12-Lead ECG']) { await tap('d1', `[data-postrosc="${k}"]`, 'postrosc', k); await sleep(900); }
+    { const e = ev(); if (e) await CB.post(`/api/events/${e.id}/details`, { staffId: 'd1', teamLeader: 'Dr A. Khan', nursingLead: 'Nurse R. Noor', airwayMd: 'Dr B. Ahmed' }).catch(() => {}); }
+    const cur = ev(); if (cur) $('hmis').contentWindow.location.hash = `#/encounter/${cur.wardId}/${cur.bed}`;
+    cap(6, 'Meanwhile, the patient\'s <b>HMIS Code Blue Form</b> has been filling itself from the live record — rhythm, shocks, drugs, team and times.'); await sleep(5000);
+    cap(7, 'Verify, sign, close. The leader verifies name, bed and MRN; his name and employee number come from his log-in. He adds the nurse present, family update, debrief and trolley seal number.');
+    if (!(await click('d1', '[data-a="finish"]', 4))) await phoneTab('d1', 'close'); await sleep(3000);
+    const e2 = ev();
+    if (e2) await CB.post(`/api/events/${e2.id}/close`, { staffId: 'd1', checkName: true, checkBed: true, checkMrn: true, nursePresent: 'n1', family: true, debrief: true, seal: 'SEAL-' + (40000 + Math.floor(Math.random() * 9999)), outcome: 'ROSC achieved > 20 min', destination: 'ICU/HDU', cause: 'Acute MI with VF', reason: 'Cardiac Arrest' });
+    await sleep(2500);
+    cap(8, '<b>Sign and close:</b> HMIS files the Code Blue Form to the patient\'s MRN and locks it. Pharmacy receives the trolley list and seal number for restock. Every step is in the hash-chained audit trail.');
+    await sleep(3000);
+    { const e3 = snap.events.filter((x) => x.status === 'CLOSED').slice(-1)[0];
+      if (e3) { cap(8, 'Her <b>Code Blue Record</b> — FINAL, LOCKED: clinical report with the chronological log, <b>Analytics (Debrief)</b> — CPR fraction, time to first shock and epi, epi interval — and the <b>EMR note</b>. Same record on the leader\'s phone and in HMIS.');
+        $('hmis').contentWindow.location.hash = '#/records/' + e3.id; await sleep(4500);
+        await click('hmis', '[data-rrtab="analytics"]', 4); await sleep(4500); await click('hmis', '[data-rrtab="emr"]', 4); await sleep(4500); await click('hmis', '[data-rrtab="clinical"]', 4); } }
+    $('hmis').contentWindow.location.hash = '#/pharmacy'; await sleep(4000);
+    $('hmis').contentWindow.location.hash = '#/kpis'; await sleep(4500);
+    $('hmis').contentWindow.location.hash = '#/directory';
+    cap(8, 'From one tap to a closed, auditable record. The on-call directory shows who has <b>actually signed on</b> for each duty — being on the roster is not the same as taking responsibility.');
+  } catch (e) { if (e.message !== 'stopped') console.error(e); }
+  if (auto) { auto = null; $('auto').textContent = '▶ Auto-play full journey'; $('auto').classList.remove('red'); }
+}
+$('auto').onclick = () => { CB.unlock(); auto ? stopAuto() : runAuto(); };
+
+(async () => {
+  cfg = await CB.api('GET', '/api/config');
+  CB.hub(); // one shared stream for this window and every embedded screen
+  CB.live(onSnap);
+  buildSteps(); buildPhones();
+  if (CB.qs.has('autoplay')) { $('unlock').onclick = () => { CB.unlock(); $('unlock').remove(); runAuto(); }; }
+})();
+</script>
+</body></html>

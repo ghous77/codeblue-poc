@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: codeblue-demo
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: CB_USER
+        value: codeblue
+      - key: CB_PASSWORD
+        sync: false
